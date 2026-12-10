@@ -56,7 +56,7 @@ export default function App() {
     setIsRunning(false);
 
     // Trim whitespace; use fallback label if empty
-    const trimmedTask = taskName.trim() || "Give me a name PLEASE😭!!";
+    const trimmedTask = taskName.trim() || "Give me a name PLEASE!!😭";
 
     setSessions((prevSessions) => {
       // Check if this task already exists in completed sessions
