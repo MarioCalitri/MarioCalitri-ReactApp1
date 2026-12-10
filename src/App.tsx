@@ -43,25 +43,50 @@ export default function App() {
     setIsRunning(true);
   };
 
-  // Stop tracking, save the completed session, and reset the active inputs/counter
+  // Load a past task name back into the input and start a fresh timer session
+  const handleRestartTask = (previousTaskName: string) => {
+    setTaskName(previousTaskName);
+    setElapsedSeconds(0);
+    setIsRunning(true);
+  };
+
+  // Stop tracking, update an existing task's total time or add a new entry, and reset
   const handleStop = () => {
-    // Pause the interval loop
+    // Pause the timer interval
     setIsRunning(false);
 
-    // Trim whitespace; fall back to a default prompt message if left blank
+    // Trim whitespace; use fallback label if empty
     const trimmedTask = taskName.trim() || "Give me a name PLEASE😭!!";
 
-    // Build the completed session record
-    const completedSession: CompletedSession = {
-      id: Date.now(),
-      taskName: trimmedTask,
-      durationSeconds: elapsedSeconds,
-    };
+    setSessions((prevSessions) => {
+      // Check if this task already exists in completed sessions
+      const existingIndex = prevSessions.findIndex(
+        (session) => session.taskName.toLowerCase() === trimmedTask.toLowerCase()
+      );
 
-    // Prepend the new session to the top of the completed sessions list
-    setSessions((prevSessions) => [completedSession, ...prevSessions]);
+      // If found, add the newly elapsed seconds onto that original task entry
+      if (existingIndex !== -1) {
+        return prevSessions.map((session, index) =>
+          index === existingIndex
+            ? {
+                ...session,
+                durationSeconds: session.durationSeconds + elapsedSeconds,
+              }
+            : session
+        );
+      }
 
-    // Reset the seconds counter and clear the task input for the next session
+      // Otherwise, create and prepend a new session entry
+      const completedSession: CompletedSession = {
+        id: Date.now(),
+        taskName: trimmedTask,
+        durationSeconds: elapsedSeconds,
+      };
+
+      return [completedSession, ...prevSessions];
+    });
+
+    // Reset live timer and clear the task input
     setElapsedSeconds(0);
     setTaskName("");
   };
@@ -135,7 +160,16 @@ export default function App() {
           <ul>
             {sessions.map((session) => (
               <li key={session.id}>
-                {session.taskName} — {session.durationSeconds}s
+                <span>
+                  {session.taskName} — {session.durationSeconds}s
+                </span>
+                <button
+                  type="button"
+                  onClick={() => handleRestartTask(session.taskName)}
+                  disabled={isRunning}
+                >
+                  Restart
+                </button>
               </li>
             ))}
           </ul>
